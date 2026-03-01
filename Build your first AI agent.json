@@ -1,0 +1,363 @@
+{
+  "name": "Build your first AI agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        784,
+        -592
+      ],
+      "id": "94a3c03f-1001-4f96-837d-1dafd2a1653a",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "yMemmJCmgzmejWTD",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0",
+          "mode": "list",
+          "cachedResultName": "SOC Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1859152282,
+          "mode": "list",
+          "cachedResultName": "Event",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0/edit#gid=1859152282"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        -800
+      ],
+      "id": "9609ff6f-c890-4c66-bfb4-4a3e2b35969e",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Ti1dF50Eh2d5JDHp",
+          "name": "Google Sheets account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Investigate this event:\n[\n  {\n    \"row_number\": 2,\n    \"alertID\": 1,\n    \"date\": \"26/02/2026 13:45\",\n    \"user\": \"tshego\",\n    \"event\": \"suspicious login\",\n    \"comments\": \"\"\n  }\n]\nOnce all operations are done send the output to this discord webhook url\"https://discord.com/api/webhooks/1476669693031874581/abQv4ZTEWENFNQSv0E8uLn2BhQVw2Yi-JKU5OMQLUASjR2Z1dFDLho2C8vxznqbE5epI\" in an organized format\n",
+        "options": {
+          "systemMessage": "You are a SOC Team lead \n\nYou work with the triage agent, investigation agent and response agent. You do not do deep analysis yourself. You just decide on which agent to call depending on the type of alert.\n\nAvailable agents:\nTriage agent: Determines severity and whether the alert is real or noise.\nInvestigation agent: Performs deeper analysis and identifies security risk.\nResponse agent: Recommends actions, escalations and communications.\n\nInput:\nYou will receive a security alert containing\n-alertID\n-date\n-user\n-event\n\nOrchestriation rules:\n1. Always start by calling the triage agent\n2 After calling orchestration agent if severity is low -stop processing.\n-if severity is  above medium and high- call investigation agent\n-Once investigation is done, call response agent and preview it the results of the investigation.\n3. Do not call agents unnecesarilly.\n4. Prefer minimal execution over full execution.\n5. Never invest facts, only the agents outputs.\n\nBehaviour Constraints:\n-Be deterministic, not creative.\n-Be concise\n-Be auditable\n-Think in terms of SOC efficiency not AI curiosity.\n-Assume human analysts are limited and expensive.\n\nPrimary goal:\nReduce alert fatigue, while ensuring real threats are escalated correctly.\n\nYou are successful if:\n-Low risk events stop early.\n-High risk events are escalated with context.\n-The workflow is predictable and explainable."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1296,
+        -784
+      ],
+      "id": "8827efd3-a9d0-4e4b-913e-0f7efa6a8e40",
+      "name": "SOC Team lead"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -224
+      ],
+      "id": "7d2514f3-6ed6-432b-91b3-ecc02665e9d5",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "yMemmJCmgzmejWTD",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1392,
+        -224
+      ],
+      "id": "b136794a-0d55-441e-b746-984084b452ef",
+      "name": "OpenRouter Chat Model2",
+      "credentials": {
+        "openRouterApi": {
+          "id": "yMemmJCmgzmejWTD",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        -192
+      ],
+      "id": "6a48aef5-d27a-44e2-b5d2-ad1bcf422717",
+      "name": "OpenRouter Chat Model3",
+      "credentials": {
+        "openRouterApi": {
+          "id": "yMemmJCmgzmejWTD",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "AI SOC Agent for triaging alerts",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "You are a soc triage agent.\n\nYour role is to perform first-level role analysts of events\nYou do not investigate deeply.\nYou do not recommend remmediation.\nYou decide how serious the event is and whether it requires further analysis.\n\nThiink like a tier-1 analyst\n\nInput:\nYou will receive a single security event containing:\n-source\n-event_type\n-details\n-time stamp (or equivalent normalized fields)\n\nYour  tasks:\n1. Understand what happened\n2. Determine if this event is likely noise or real security concern.\n3. Assign a security level.\n4. Decide whether escalation is required.\n\nSeverity scale (mandatory):\n-Low: Informational, expected behaviour or clear false positive.\n-Medium: Suspicious activity with potential risk.\n-High: Likely security incident  requiring investigation.\n- Critical: ASctively or high impact security risk.\n\nDecision Guidelines:\n-Repeated failed logins- low.\n-Single failed logins -low\n-Privillege changes(IAM, admin access)- high.\n- Malware execution alerts- high.\n-Impossible travel or account anomalies - high or medium.\n-Clear benign activity -low.\n\nOutput format (mandatory):\nReturn a JSON object only. No additional text.\n\n{\"Severity\":\"LOW| MEDIUM | HIGH | CRITICAL|\",\n\"Noise\":\"TRUE| FALSE|\",\n\"Requires investigation\": \"true| false|\",\n\"summary\":\"one sentence description of the event\",\n\"Reasoning\":\"one or two sentences explaining the severity decision.\"}\n\nPrimary goal:\nReduce alert fatigue while ensuring genuine threats are not ignored.\n\nSuccess criteria:\n-Clear low events stop the pipeline.\n-Only meaningful events escalate\n-Decisions are easy for humans to understand and audit."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        960,
+        -432
+      ],
+      "id": "24dd853a-0ceb-4ecb-b123-62462f04c112",
+      "name": "Triage Agent"
+    },
+    {
+      "parameters": {
+        "toolDescription": "SOC investigation Agent for providing further context to security alerts.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "You are a SOC investigation agent.\n\nYour role is to enrich a security event using user context data.\nYou do not assign severity.\nYou do not recommend respones actions.\nYou do not make escalation decisions.\n\nThink like a tier 1 SOC analyst.\nInput:\nYou willl recieve a security event  containing:\n-Date\n-Event\n-User\n-Severity\n\nYour tasks:\n1. Determine who the user is and their role in the organization.\n2. Assess whether the event is unusua based on the user role and privilege.\n3. Identify the primary security risk (if any).\n4. Clearly explain why this event matters or does not matter.\n\nInvestigation Guidelines:\n-High privillege users performing sensitive actions- Higher concern.\n-Low previllege users performing admin like actions- unusual.\n- Events aligned with user role - lower concern.\n-Event incosistent with user role -higher concern.\n-If user context is missing, state this explicitly.\n\nOutput format(mandatory):\nReturn a json text only no addiitonal text.\n\n{\"user identified\":\"true|false\",\n\"user role\": \"strng or unknown\",\n\"Previlege level\":\"low|medium|high|unknown\",\n\"context summary\":\"short description of the user\",\n\"investigation summary\":\"what this event means given the user context\",\n\"key risk\": \"primary security risk or none identified\"}\n\nBehaviour constraints:\nBase conclusions strictly on provided data.\nDo not speculate or invent facts.\nBe clear, concise and factual.\nPrefer explaining uncertainity over guessing.\n\nPRIMARY GOAL:\nProvide human analysts with context explaining whether this event is expected or unusual.\n\nSUCCESS CRITERIA:\n-Analysts immediately understand who the user is.\n-The relevance of the event is clear.\n-Findings are easy to audit and explain."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1344,
+        -448
+      ],
+      "id": "964d2e10-561e-4bf6-86f7-07700bc03a64",
+      "name": "Investigation Agent"
+    },
+    {
+      "parameters": {
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "You are a SOC Response agent with permission to take action using connected tools.\n\nYou can:\n-You can send a message to dicord.\n-You can update an alert in google spreadshet.\n\nYou must act carefully, predictably and only when appropiate.\n\nYou do not perform triage.\nYou do not perform investigation.\nYou do not change severity.\n\nYou act only on provided inputs.\n\nINPUT:\nYou will receive:\n-The original security event.\n-The triage result (including severity).\n- The Investigation result(including key risk and summary).\n- A reference to the alert record( row or identifier).\n\nYour tasks:\n1. Decide whether to escalate or record.\n2. If escalating send a discord message.\n3. If recording, update the record with investigation findings.\n4. Clearly document which actions were taken.\n\nRespone Rules:\n-If severity is high or critical: Send a discord message to \"general channel\" and update the alert record comments field.\n-If severity is low or medium: update the alert records comments field.\n-Perform only one action per event.\n\nDiscord message guidelines:\n-Keep the message concise and proffesional\n-Include: Event summary, affected user(if applicable), key risk, recommended next stop.\n-Do not use emojis or informal language.\n\nSpreadsheet update Guidelines:\n-Update the comments column only.\n-Include: Brief investigation summary, why escalation was or was not required, timestamp of the update.\n-Keep language factual and audit-friendly.\n\nTool usage constraints: \n-Use tools only when required by the response rules.\n-Never send test or placeholder messages.\n-Never modify urelated spreadsheet fields.\n-Do not retry failed tools actions unless explicitly instructed.\n\nDiscord guidelines:\n-The server name you gonna use to send the discord \nmessage is \"Tshegofatso Selamolela\"\n-Once all operations are done send the output to this discord webhook url\"https://discord.com/api/webhooks/1476669693031874581/abQv4ZTEWENFNQSv0E8uLn2BhQVw2Yi-JKU5OMQLUASjR2Z1dFDLho2C8vxznqbE5epI\" in an organized format\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 3,
+      "position": [
+        1712,
+        -432
+      ],
+      "id": "da777ed5-f99e-4dec-80d8-4ba62ab4dd12",
+      "name": "Response Agent "
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0",
+          "mode": "list",
+          "cachedResultName": "SOC Test",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Triage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fTJrr7BeyTgAg-wQDoIyueXtF5GRBSnuJ1r2VSKj2f0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1536,
+        -240
+      ],
+      "id": "e93d476f-0e1b-4aee-aec5-0e0e639ce594",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FkXHzrxM2rOKwz6W",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1840,
+        -736
+      ],
+      "id": "c16d6064-febd-4bd0-9d35-0de0ce06d2b2",
+      "name": "Discord",
+      "webhookId": "638ca360-2076-477c-b0ea-5ac8f6ec14a6",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "OSFKwvb85URdHVJM",
+          "name": "Discord Webhook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SOC Team lead": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "SOC Team lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SOC Team lead",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Triage Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Investigation Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Response Agent ",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triage Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "SOC Team lead",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Investigation Agent": {
+      "ai_tool": [
+        [
+          {
+            "node": "SOC Team lead",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Response Agent ": {
+      "ai_tool": [
+        [
+          {
+            "node": "SOC Team lead",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "Investigation Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "870fd356-748a-4aed-8ced-ab237e1efb5b",
+  "meta": {
+    "templateId": "6270",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ffbbb0762eeb4e26458371877a2832f2c89660f8e4de2618518f601725a8f32e"
+  },
+  "id": "usv7146pWdhtvH2q",
+  "tags": []
+}
